@@ -8,4 +8,3 @@ Render Blender animations on a Google Colab GPU and receive each finished frame 
 | `renderbot-ui/` | Dark theme design demo (simulated data) | Working demo |
 | `renderbot-app/` | Desktop app: Google sign-in, upload, progress, downloads | In development, not yet tested with Google |
 
-RenderMan is shown as "Soon" in the design and is not supported.
