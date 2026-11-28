@@ -149,8 +149,10 @@ async function act(call) {
 }
 $('colab').onclick = $('colabRun').onclick = () => act(() => api.open_colab());
 $('open').onclick = () => act(() => api.open_folder());
-$('stop').onclick = () => {
-  // Cancel after an error also returns to the setup screen
-  const leave = $('stop').dataset.over || $('stopText').textContent === 'Cancel';
-  act(() => leave ? api.clear() : api.stop());
-};
+$('stop').onclick = () => act(async () => {
+  if ($('stop').dataset.over) return api.clear();
+  const cancel = $('stopText').textContent === 'Cancel';  // after an error
+  const result = await api.stop();
+  // Cancel also tells Colab to skip this job, then returns to the setup screen
+  return cancel && result.ok ? api.clear() : result;
+});

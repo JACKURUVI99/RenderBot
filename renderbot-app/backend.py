@@ -107,6 +107,7 @@ class Renderer:
             raise RuntimeError("The save folder is missing")
         stem = re.sub(r"[^A-Za-z0-9_-]+", "_", blend.stem).strip("_")[:40] or "render"
         job_id = f"{stem}-{datetime.now():%Y%m%d-%H%M%S}"
+        self.job = None
         mp4 = bool(mp4) and settings["format"] == "PNG"
         self._reset(phase="uploading", upload=0, job=job_id, folder=str(out / job_id),
                     engine=settings["engine"], frames=[], done=0, total=0)
@@ -128,6 +129,9 @@ class Renderer:
         if self.job:
             self.drive.write_text(self.job["drive_id"], "STOP", "stop")
         self._cancel.set()
+        if self._thread:
+            self._thread.join(timeout=30)  # so a late update cannot undo "stopped"
+        self.state_file.unlink(missing_ok=True)
         self._set(phase="stopped", note="")
 
     def clear(self):
