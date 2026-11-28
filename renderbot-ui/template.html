@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RenderBot</title>
+<link rel="icon" href="__ICON__">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_circle,check,deployed_code,folder,folder_open,open_in_new,play_arrow,stop,upload_file&display=block" rel="stylesheet">
+<style>
+:root{--bg:#131314;--card:#1e1f20;--high:#282a2c;--line:#444746;--text:#e3e3e3;--mute:#c4c7c5;--blue:#a8c7fa;--on-blue:#062e6f;--tonal:#004a77;--on-tonal:#c2e7ff;--green:#6dd58c;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 14px/1.4 "Google Sans",Roboto,system-ui,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+/* No blinking text cursor or text selection, except in boxes you type in */
+body{caret-color:transparent;-webkit-user-select:none;user-select:none}
+input[type=number]{caret-color:auto;-webkit-user-select:text;user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ms{font-family:"Material Symbols Rounded";font-size:20px;line-height:1;width:20px;overflow:hidden;white-space:nowrap}
+
+.logo{aspect-ratio:204/320;background:url(__SPRITE__) 0 0/1800% 100% no-repeat;animation:burn 3.6s steps(18,jump-none) infinite}
+@keyframes burn{to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.logo{animation:none}}
+
+header{display:flex;align-items:center;gap:12px;padding:12px 24px}
+header .logo{width:28px}
+header h1{font-size:22px;font-weight:400}
+.chip{border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--mute);font-size:12px}
+header .chip{margin-left:auto}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--tonal);color:var(--on-tonal);display:grid;place-items:center}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 24px;border-radius:20px;font-weight:500}
+.filled{background:var(--blue);color:var(--on-blue)}
+.filled:disabled{background:var(--high);color:#757775;cursor:default}
+.outlined{border:1px solid var(--line);color:var(--blue)}
+.outlined:disabled{color:#757775;border-color:var(--high);cursor:default}
+.btn:not(:disabled):hover{filter:brightness(1.12)}
+
+#signin{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#signin .logo{width:150px}
+#signin h1{font-size:45px;font-weight:400}
+
+main{max-width:960px;margin:0 auto;padding:8px 24px 32px}
+#setup{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.drop{border:1px dashed var(--line);border-radius:16px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--mute);padding:16px;text-align:center;overflow-wrap:anywhere}
+.drop .ms{font-size:36px;width:36px;color:var(--blue)}
+.drop:hover,.drop.over{background:var(--high);border-color:var(--blue)}
+.drop:focus-within{outline:2px solid var(--blue)}
+.sr{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;color:var(--mute);font-size:12px;min-width:0}
+.field input,.field select{height:44px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:14px;color:var(--text)}
+.field select:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.seg label{flex:1;position:relative}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;opacity:0}
+.seg span{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;cursor:pointer;font-weight:500}
+.seg input:checked+span{background:var(--tonal);color:var(--on-tonal)}
+.seg input:focus-visible+span{box-shadow:inset 0 0 0 2px var(--blue)}
+.engines{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.engines label{background:var(--card)}
+.engines label+label{border-left:0}
+.seg input:disabled+span{color:#757775;cursor:default}
+.samples{display:flex;align-items:center;gap:16px}
+.samples input[type=range]{flex:1;accent-color:var(--blue);min-width:0}
+.samples output{min-width:48px;text-align:right;font-size:18px;color:var(--text)}
+.switch{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.switch input{appearance:none;width:52px;height:32px;border-radius:16px;border:2px solid #8e918f;background:var(--high);position:relative;cursor:pointer}
+.switch input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#8e918f;top:6px;left:6px;transition:.2s}
+.switch input:checked{background:var(--blue);border-color:var(--blue)}
+.switch input:checked::after{width:24px;height:24px;top:2px;left:22px;background:var(--on-blue)}
+.path{overflow:hidden;text-overflow:ellipsis}
+.bar{grid-column:1/-1;display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+
+#render{display:flex;flex-direction:column;gap:16px}
+.hero{align-items:center;text-align:center;gap:12px}
+.hero .logo{width:112px}
+.pct{font-size:57px;line-height:1.1;font-variant-numeric:tabular-nums}
+.track{width:100%;height:8px;background:var(--high);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .15s linear}
+.track.thin{height:4px}
+.track.thin i{background:var(--green);transition:none}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-variant-numeric:tabular-nums}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.frames b{height:36px;border-radius:8px;background:var(--high);display:grid;place-items:center;font-size:12px;font-weight:400;color:#8e918f}
+.frames b.now{border:2px solid var(--blue);color:var(--text)}
+.frames b.done{background:#0f5223;color:#c4eed0}
+
+@media (max-width:720px){#setup{grid-template-columns:1fr}main{padding:8px 16px 24px}header{padding:12px 16px}}
+</style>
+</head>
+<body>
+
+<section id="signin">
+  <div class="logo" role="img" aria-label="RenderBot logo"></div>
+  <h1>RenderBot</h1>
+  <button class="btn filled" id="login"><span class="ms">account_circle</span>Sign in with Google</button>
+  <span class="chip">Demo</span>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="logo" aria-hidden="true"></div>
+    <h1>RenderBot</h1>
+    <span class="chip">Demo</span>
+    <div class="avatar" title="Demo account"><span class="ms">account_circle</span></div>
+  </header>
+  <main>
+    <form id="setup">
+      <div class="card">
+        <label class="drop" id="drop">
+          <input class="sr" type="file" id="file" accept=".blend">
+          <span class="ms">upload_file</span>
+          <span id="filename">Drop .blend</span>
+        </label>
+        <div class="row">
+          <label class="field">Scene<select id="scene" disabled><option>—</option></select></label>
+          <label class="field">Camera<select id="camera" disabled><option>—</option></select></label>
+        </div>
+        <div class="row">
+          <label class="field">Width<input type="number" id="w" value="1920" min="4" required></label>
+          <label class="field">Height<input type="number" id="h" value="1080" min="4" required></label>
+          <label class="field">FPS<input type="number" id="fps" value="24" min="1" max="240" required></label>
+        </div>
+        <div class="row">
+          <label class="field">Start<input type="number" id="start" value="1" min="0" required></label>
+          <label class="field">End<input type="number" id="end" value="48" min="0" required></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="seg engines" role="radiogroup" aria-label="Engine">
+          <label><input type="radio" name="engine" value="Cycles" checked><span>Cycles</span></label>
+          <label><input type="radio" name="engine" value="EEVEE"><span>EEVEE</span></label>
+          <label><input type="radio" name="engine" value="Workbench"><span>Workbench</span></label>
+          <label><input type="radio" name="engine" value="RenderMan" disabled><span>RenderMan · Soon</span></label>
+        </div>
+        <div class="field">Samples
+          <div class="samples"><input type="range" id="samples" aria-label="Samples"><output id="sampleValue"></output></div>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Format">
+          <label><input type="radio" name="format" value="PNG" checked><span>PNG</span></label>
+          <label><input type="radio" name="format" value="EXR"><span>EXR</span></label>
+        </div>
+        <label class="switch">MP4<input type="checkbox" id="mp4" role="switch"></label>
+        <button type="button" class="btn outlined" id="folder"><span class="ms">folder</span><span class="path" id="path">Save to</span></button>
+      </div>
+
+      <div class="bar">
+        <button type="button" class="btn outlined" disabled id="colab" title="Not connected in demo"><span class="ms">open_in_new</span>Colab</button>
+        <button class="btn filled" id="go" disabled><span class="ms">play_arrow</span>Render</button>
+      </div>
+    </form>
+
+    <div id="render" hidden>
+      <div class="card hero">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="pct" id="pct">0%</div>
+        <div class="track" role="progressbar" aria-label="Total" aria-valuemin="0" aria-valuemax="100" id="total"><i></i></div>
+        <div class="track thin" aria-hidden="true" id="sub"><i></i></div>
+        <div class="chips">
+          <span class="chip" id="frameInfo"></span>
+          <span class="chip" id="sampleInfo"></span>
+          <span class="chip" id="eta"></span>
+        </div>
+        <div class="actions">
+          <button class="btn outlined" id="stop"><span class="ms" id="stopIcon">stop</span><span id="stopText">Stop</span></button>
+          <button class="btn filled" id="open" hidden><span class="ms">folder_open</span>Open folder</button>
+        </div>
+        <span class="chip" id="note" role="status" hidden></span>
+      </div>
+      <div class="card"><div class="frames" id="frames"></div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+// Demo only: no sign-in, upload or rendering happens here.
+const $ = id => document.getElementById(id);
+const engine = () => document.querySelector('[name=engine]:checked').value;
+const AA = [1, 5, 8, 11, 16, 32];   // Workbench anti-aliasing levels
+let hasFile = false, hasFolder = false, timer = null;
+const chosen = { Cycles: 8, EEVEE: 6, Workbench: 2 };   // slider positions
+
+$('login').onclick = () => { $('signin').hidden = true; $('app').hidden = false; };
+
+function sampleCount() {
+  const v = +$('samples').value;
+  return engine() === 'Workbench' ? AA[v] : 2 ** v;
+}
+function setEngine() {
+  const wb = engine() === 'Workbench';
+  Object.assign($('samples'), { min: 0, max: wb ? AA.length - 1 : 12, step: 1 });
+  $('samples').value = chosen[engine()];
+  $('sampleValue').value = sampleCount();
+}
+document.querySelectorAll('[name=engine]').forEach(r => r.onchange = setEngine);
+$('samples').oninput = () => { chosen[engine()] = +$('samples').value; $('sampleValue').value = sampleCount(); };
+setEngine();
+
+const ready = () => $('go').disabled = !(hasFile && hasFolder);
+function useFile(f) {
+  if (!f || !f.name.toLowerCase().endsWith('.blend')) { $('filename').textContent = 'Only .blend'; hasFile = false; }
+  else { $('filename').textContent = f.name; hasFile = true; }
+  for (const [id, name] of [['scene', 'Scene'], ['camera', 'Camera']]) {
+    $(id).replaceChildren(new Option(hasFile ? name : '—'));
+    $(id).disabled = !hasFile;
+  }
+  ready();
+}
+$('file').onchange = e => useFile(e.target.files[0]);
+for (const type of ['dragover', 'dragleave', 'drop'])
+  $('drop').addEventListener(type, e => {
+    e.preventDefault();
+    $('drop').classList.toggle('over', type === 'dragover');
+    if (type === 'drop') useFile(e.dataTransfer.files[0]);
+  });
+// Stop a file dropped outside the box from replacing the page
+for (const type of ['dragover', 'drop']) window.addEventListener(type, e => e.preventDefault());
+
+$('folder').onclick = () => { hasFolder = true; $('path').textContent = 'D:\\Renders'; ready(); };
+$('end').oninput = $('start').oninput = () => $('end').setCustomValidity(+$('end').value < +$('start').value ? 'End is before Start' : '');
+
+$('setup').onsubmit = e => {
+  e.preventDefault();
+  const first = +$('start').value, count = +$('end').value - first + 1, max = sampleCount();
+  const cells = Array.from({ length: Math.min(count, 600) }, (_, i) => Object.assign(document.createElement('b'), { textContent: first + i }));
+  $('frames').replaceChildren(...cells);
+  $('setup').hidden = true; $('render').hidden = false;
+  $('stopText').textContent = 'Stop'; $('stopIcon').textContent = 'stop';
+  $('open').hidden = true; $('note').hidden = true;
+  let frame = 0, step = 0;
+  const STEPS = 12, TICK = 90;
+  const draw = () => {
+    const done = frame >= count;
+    const part = done ? 0 : step / STEPS;
+    const pct = Math.floor((frame + part) / count * 100);
+    $('pct').textContent = pct + '%';
+    $('total').setAttribute('aria-valuenow', pct);
+    $('total').firstChild.style.width = pct + '%';
+    $('sub').firstChild.style.width = (done ? 100 : part * 100) + '%';
+    $('frameInfo').textContent = `Frame ${Math.min(frame + 1, count)} / ${count}`;
+    $('sampleInfo').textContent = `${engine()} · ${done ? max : Math.round(part * max)} / ${max}`;
+    const left = Math.ceil(((count - frame) * STEPS - step) * TICK / 1000);
+    $('eta').textContent = done ? 'Done' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left`;
+    cells.forEach((c, i) => c.className = i < frame ? 'done' : i === frame ? 'now' : '');
+    if (done) { $('stopText').textContent = 'New'; $('stopIcon').textContent = 'upload_file'; $('open').hidden = false; }
+  };
+  draw();
+  timer = setInterval(() => {
+    if (++step >= STEPS) { step = 0; frame++; }
+    draw();
+    if (frame >= count) clearInterval(timer);
+  }, TICK);
+};
+// The desktop app will provide open_folder; a web page cannot open folders itself
+$('open').onclick = () => {
+  const api = window.pywebview && window.pywebview.api;
+  if (api && api.open_folder) api.open_folder($('path').textContent);
+  else { $('note').textContent = 'Demo · ' + $('path').textContent; $('note').hidden = false; }
+};
+$('stop').onclick =() => { clearInterval(timer); $('render').hidden = true; $('setup').hidden = false; };
+</script>
+</body>
+</html>

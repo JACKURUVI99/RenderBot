@@ -1,0 +1,14 @@
+# Sign-in secrets: never commit these
+client_secret*.json
+token.json
+state.json
+.env
+
+__pycache__/
+*.pyc
+.venv/
+
+# Render output and local tool settings
+*.zip
+*.blend1
+.claude/
