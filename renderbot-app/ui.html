@@ -91,6 +91,7 @@ main{max-width:960px;margin:0 auto;padding:8px 24px 32px}
 .frames b.now{border:2px solid var(--blue);color:var(--text)}
 .frames b.got{background:var(--tonal);color:var(--on-tonal)}
 .chip{overflow-wrap:anywhere}
+header .avatar{margin-left:auto}
 .frames b.done{background:#0f5223;color:#c4eed0}
 
 @media (max-width:720px){#setup{grid-template-columns:1fr}main{padding:8px 16px 24px}header{padding:12px 16px}}
@@ -272,7 +273,7 @@ $('drop').onclick = async e => {
 $('folder').onclick = async () => {
   const result = await api.pick_folder();
   if (result.path) { hasFolder = true; $('path').textContent = result.path; }
-  message('setupNote', result.error);
+  if (result.error) message('setupNote', result.error);  // keep any file warning
   ready();
 };
 
@@ -335,11 +336,13 @@ async function act(call) {
 }
 $('colab').onclick = $('colabRun').onclick = () => act(() => api.open_colab());
 $('open').onclick = () => act(() => api.open_folder());
-$('stop').onclick = () => {
-  // Cancel after an error also returns to the setup screen
-  const leave = $('stop').dataset.over || $('stopText').textContent === 'Cancel';
-  act(() => leave ? api.clear() : api.stop());
-};
+$('stop').onclick = () => act(async () => {
+  if ($('stop').dataset.over) return api.clear();
+  const cancel = $('stopText').textContent === 'Cancel';  // after an error
+  const result = await api.stop();
+  // Cancel also tells Colab to skip this job, then returns to the setup screen
+  return cancel && result.ok ? api.clear() : result;
+});
 </script>
 </body>
 </html>

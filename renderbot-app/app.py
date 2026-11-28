@@ -6,7 +6,7 @@ from pathlib import Path
 import webview
 
 from backend import Renderer, clean_settings, find_blender, inspect_blend
-from drive import GoogleDrive, LocalDrive
+from drive import GoogleDrive, LocalDrive, file_md5
 
 HERE = Path(__file__).parent
 CONFIG = Path(os.environ.get("APPDATA", Path.home())) / "RenderBot"
@@ -107,7 +107,6 @@ class Api:
             existing = self._drive.find(base, "RenderBot.ipynb")
             notebook = HERE / "RenderBot.ipynb"
             # Upload the notebook once, or again after an app update
-            from drive import file_md5
             if existing and existing["md5"] == file_md5(notebook):
                 file_id = existing["id"]
             else:

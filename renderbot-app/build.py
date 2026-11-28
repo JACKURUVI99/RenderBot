@@ -43,7 +43,7 @@ def build_ui():
                    '<div class="actions">\n          <button class="btn filled" id="colabRun" hidden>'
                    '<span class="ms">open_in_new</span>Colab</button>')
     html = replace(html, ".frames b.done{", ".frames b.got{background:var(--tonal);color:var(--on-tonal)}\n"
-                   ".chip{overflow-wrap:anywhere}\n.frames b.done{")
+                   ".chip{overflow-wrap:anywhere}\nheader .avatar{margin-left:auto}\n.frames b.done{")
     script = (HERE / "ui.js").read_text(encoding="utf-8")
     html = re.sub(r"<script>.*</script>", lambda _: f"<script>\n{script}</script>", html, flags=re.S)
     (HERE / "ui.html").write_text(html, encoding="utf-8")
