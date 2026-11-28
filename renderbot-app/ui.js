@@ -86,7 +86,7 @@ $('drop').onclick = async e => {
 $('folder').onclick = async () => {
   const result = await api.pick_folder();
   if (result.path) { hasFolder = true; $('path').textContent = result.path; }
-  message('setupNote', result.error);
+  if (result.error) message('setupNote', result.error);  // keep any file warning
   ready();
 };
 
