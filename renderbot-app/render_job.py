@@ -268,13 +268,19 @@ def render_job(job_dir, work_dir):
         save()
         say(type="start", total=total, skipped=total - len(todo))
 
-        last_write = [0.0]
+        last_write, last_say = [0.0], [0.0]
 
         def on_stats(*args):
             match = re.search(r"(?:Sample|Rendering)\s+(\d+)\s*/\s*(\d+)", " ".join(map(str, args)))
+            if not match:
+                return
+            now = time.time()
+            if now - last_say[0] > 0.5:
+                last_say[0] = now
+                say(type="sample", sample=int(match[1]), of=int(match[2]))
             # Write at most every few seconds, to stay within Drive limits
-            if match and time.time() - last_write[0] > 3:
-                last_write[0] = time.time()
+            if now - last_write[0] > 3:
+                last_write[0] = now
                 progress["sample"] = [int(match[1]), int(match[2])]
                 save()
 
